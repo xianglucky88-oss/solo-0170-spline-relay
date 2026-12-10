@@ -1,0 +1,192 @@
+{
+  "name": "Spline Relay",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "spline",
+      "responsibility": "标量分段双射与连续尾部",
+      "path": "src/spline"
+    },
+    {
+      "id": "flow",
+      "responsibility": "编译多维层并双向传递中间点",
+      "path": "src/flow"
+    },
+    {
+      "id": "density",
+      "responsibility": "换元分数、混合与样本比较",
+      "path": "src/density"
+    },
+    {
+      "id": "base",
+      "responsibility": "对角常态与确定性采样",
+      "path": "src/base"
+    },
+    {
+      "id": "verify",
+      "responsibility": "正逆与独立差分校验",
+      "path": "src/verify"
+    },
+    {
+      "id": "model.js",
+      "responsibility": "编排公开模型",
+      "path": "src/model.js"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "knots",
+      "name": "端节点与线性尾",
+      "entry": "compileSpline",
+      "module_ids": [
+        "spline",
+        "flow",
+        "model.js"
+      ],
+      "steps": [
+        "编译分段并定位端点",
+        "回代节点和尾部"
+      ],
+      "success": "节点映到对应值，越界延拓可逆",
+      "failure": "节点重复拒绝",
+      "verification": "npm run demo -- knots"
+    },
+    {
+      "id": "roundtrip",
+      "name": "多层往返",
+      "entry": "roundTrip",
+      "module_ids": [
+        "model.js",
+        "flow",
+        "spline",
+        "verify"
+      ],
+      "steps": [
+        "穿过耦合、置换、仿射和逐轴样条",
+        "逆序恢复输入"
+      ],
+      "success": "301 个输入误差和行列式残差均小于 1e-8",
+      "failure": "维数错误拒绝",
+      "verification": "npm run demo -- roundtrip"
+    },
+    {
+      "id": "jacobian",
+      "name": "数值行列式",
+      "entry": "compareJacobian",
+      "module_ids": [
+        "verify",
+        "flow",
+        "spline",
+        "model.js"
+      ],
+      "steps": [
+        "扰动每个坐标",
+        "用选主元消元比较对数体积"
+      ],
+      "success": "独立差分误差小于 1e-6",
+      "failure": "不合法差分输入拒绝",
+      "verification": "npm run demo -- jacobian"
+    },
+    {
+      "id": "trace",
+      "name": "中间层追踪",
+      "entry": "createFlow().inverse",
+      "module_ids": [
+        "model.js",
+        "flow",
+        "spline"
+      ],
+      "steps": [
+        "记录正向各层",
+        "核对反向索引和增量"
+      ],
+      "success": "逆序索引准确、行列式抵消",
+      "failure": "非法层编译失败",
+      "verification": "npm run demo -- trace"
+    },
+    {
+      "id": "density",
+      "name": "观测密度",
+      "entry": "createFlow().score",
+      "module_ids": [
+        "model.js",
+        "flow",
+        "base",
+        "density"
+      ],
+      "steps": [
+        "用负尺度仿射找潜点",
+        "与解析钟形密度比较"
+      ],
+      "success": "中心观测的对数密度含正确定标",
+      "failure": "零尺度拒绝",
+      "verification": "npm run demo -- density"
+    },
+    {
+      "id": "draws",
+      "name": "确定性抽样与重评分",
+      "entry": "createFlow().sample",
+      "module_ids": [
+        "model.js",
+        "flow",
+        "base",
+        "density"
+      ],
+      "steps": [
+        "从基分布抽样并穿过各层",
+        "用逆向评分复算"
+      ],
+      "success": "同种子重复且抽样分数与逆评分一致",
+      "failure": "非法样本数拒绝",
+      "verification": "npm run demo -- draws"
+    },
+    {
+      "id": "mixture",
+      "name": "混合模型评分",
+      "entry": "mixture",
+      "module_ids": [
+        "model.js",
+        "base",
+        "density",
+        "flow"
+      ],
+      "steps": [
+        "分别评分并聚合",
+        "用概率域手算责任度"
+      ],
+      "success": "密度和责任度与独立计算一致",
+      "failure": "非正权拒绝",
+      "verification": "npm run demo -- mixture"
+    },
+    {
+      "id": "comparison",
+      "name": "带权似然比较",
+      "entry": "compareDensity",
+      "module_ids": [
+        "model.js",
+        "base",
+        "density",
+        "flow"
+      ],
+      "steps": [
+        "复用同一批观测算两个均值",
+        "计算似然优势"
+      ],
+      "success": "零权行不计，优势与组件分数对账",
+      "failure": "全零权拒绝",
+      "verification": "npm run demo -- comparison"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "端点舍入与尾部斜率需保持连续",
+      "逆链若复用正向次序，在置换与耦合相交时不能复原",
+      "忽略局部耦合或符号可能改变对数体积",
+      "追踪要保留历史中间点并延续逆向顺序",
+      "定向翻转不能改变体积绝对值",
+      "正向与逆向使用相反的对数体积符号",
+      "权重和似然必须在统一归一尺度上计算",
+      "零权无效行不能污染有效观测"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "project_shape": "library",
+  "language": "JavaScript (ESM)",
+  "runtime": "Node.js 20.20.2",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "knots",
+      "command": "npm run demo -- knots"
+    },
+    {
+      "workflow_id": "roundtrip",
+      "command": "npm run demo -- roundtrip"
+    },
+    {
+      "workflow_id": "jacobian",
+      "command": "npm run demo -- jacobian"
+    },
+    {
+      "workflow_id": "trace",
+      "command": "npm run demo -- trace"
+    },
+    {
+      "workflow_id": "density",
+      "command": "npm run demo -- density"
+    },
+    {
+      "workflow_id": "draws",
+      "command": "npm run demo -- draws"
+    },
+    {
+      "workflow_id": "mixture",
+      "command": "npm run demo -- mixture"
+    },
+    {
+      "workflow_id": "comparison",
+      "command": "npm run demo -- comparison"
+    }
+  ]
+}
