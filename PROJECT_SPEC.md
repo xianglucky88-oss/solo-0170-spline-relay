@@ -29,5 +29,8 @@
 - `createFlow().sample` 从基分布抽样并穿过各层，随后用逆向评分复算。同种子重复且抽样分数与逆评分一致。非法样本数拒绝。
 - `mixture` 分别评分并聚合，随后用概率域手算责任度。密度和责任度与独立计算一致。非正权拒绝。
 - `compareDensity` 复用同一批观测算两个均值，随后计算似然优势。零权行不计，优势与组件分数对账。全零权拒绝。
+- `relativeScore` / `compareObservation` 对两笔库自带流在同一观测上单独查询相对对数分数：优先用逆变换坐标与对数雅可比按因式分解的二次差与指数安全求和重建 `log p_A(x) - log p_B(x)`，即使两侧单独的 `score().logDensity` 已因尾部平方溢出为 `-Infinity`。同模型差值为零，互换顺序严格变号；报告附带 `basis`、`winner`、`status` 与坐标/雅可比证据。自定义评分器给出有限对数分数时直接参与。
+- 尾部恢复：`mixture` 在所有分量绝对分数均为 `-Infinity` 时用配对相对分重建分量后验（`status: 'recovered'`）；`compareDensity` 的 `advantage` 由逐行相对分带权平均恢复，并在 `rows` 中逐行对账。普通观测的绝对密度、后验与 `weightedLikelihood` 结果保持原接口与数值。
+- 无法判定报告：当输入只回传 `-Infinity`/非有限值且缺少可用逆坐标证据时，混合返回 `posterior: null`、比较返回 `advantage: NaN`，并以 `status: 'undetermined'`、`ok: false` 与 `undetermined { conclusion, reason, rows/components }` 明确点名哪项结论无法判定；不得当作并列或零后验。零权观测沿用跳过规则，全零权拒绝不变。
 
-`npm run build` 校验入口并加载运行依赖图。`npm run demo` 以合成数据调用发布入口，输出可独立复算的结果。独立测试套件后续建设。
+`npm run build` 校验入口并加载运行依赖图。`npm run demo` 以合成数据调用发布入口，输出可独立复算的结果。独立测试套件见 `tests/`（`npm test`）。
