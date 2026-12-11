@@ -1,9 +1,12 @@
-export function differenceMatrix(flow, input, step) {
-  if (!(step > 0 && Number.isFinite(step))) throw new RangeError('Invalid finite difference step');
+import { finiteStepAt } from './resolution.js';
+
+export function differenceMatrix(flow, input, step = 1e-5) {
   const columns = input.map((x, i) => {
-    const h = step * Math.max(1, Math.abs(x));
-    const plus = [...input]; const minus = [...input];
-    plus[i] += h; minus[i] -= h;
+    const h = finiteStepAt(x, step);
+    const plus = [...input];
+    const minus = [...input];
+    plus[i] += h;
+    minus[i] -= h;
     const upper = flow.forward(plus).output;
     const lower = flow.forward(minus).output;
     return upper.map((y, j) => (y - lower[j]) / (plus[i] - minus[i]));

@@ -175,6 +175,42 @@
       "success": "零权行不计，优势与组件分数对账",
       "failure": "全零权拒绝",
       "verification": "npm run demo -- comparison"
+    },
+    {
+      "id": "extreme",
+      "name": "悬殊跨度校准",
+      "entry": "compileSpline",
+      "module_ids": [
+        "spline",
+        "flow",
+        "verify",
+        "model.js"
+      ],
+      "steps": [
+        "编译两侧跨度悬殊但合法的样条",
+        "复核内点往返、对数雅可比相消与独立局部变化率",
+        "对分辨率不足的邻点核对给出坐标点名"
+      ],
+      "success": "可分辨内点还原同一点，正反雅可比相消，分辨率核对指出缺项",
+      "failure": "非法节点或差分步仍拒绝",
+      "verification": "npm run demo -- extreme"
+    },
+    {
+      "id": "trace-audit",
+      "name": "单层对照追踪",
+      "entry": "compareTrace",
+      "module_ids": [
+        "verify",
+        "flow",
+        "model.js"
+      ],
+      "steps": [
+        "用单层编译变换对照整条流追踪报告",
+        "按执行方向定位首个偏差层"
+      ],
+      "success": "干净对照全部一致，注入偏差时报告首个偏差的执行位置与层索引",
+      "failure": "缺少对照或方向非法时拒绝",
+      "verification": "npm run demo -- trace-audit"
     }
   ],
   "complexity": {
